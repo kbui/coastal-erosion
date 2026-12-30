@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fort Funston to Pacifica erosion</title>
+<meta name="description" content="Interactive 3D model of coastal erosion from Fort Funston through Daly City to Pacifica, California. Six laser surveys from 1997 to 2023, a 1929 bluff edge, and a projection to 2200.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0b3c45;--mid:#12525d;--line:#2f7480;--ink:#f6f1e4;--soft:#bcd6d6;--sand:#ecc887;--lost:#ff6a4d;--next:#ffd23f;--own:#c58bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--deep);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.yr,.big{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,50px);max-width:22em}
+h2{font-size:clamp(27px,3.6vw,38px);margin-bottom:10px}
+p{margin:0;max-width:66ch}a{color:var(--sand)}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1240px)/2))}
+.head{padding-block:22px 16px}.head p{margin-top:8px;color:var(--soft)}
+.stage{position:relative;height:clamp(340px,58svh,680px);background:#d9d5c3;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;outline-offset:-3px}
+.tag{position:absolute;left:max(16px,calc((100vw - 1240px)/2));top:14px;pointer-events:none;color:#0b3c45}
+.yr{font-size:clamp(42px,8vw,76px)}.src{font-weight:600;font-size:15px;max-width:23em;line-height:1.3}
+.key{position:absolute;left:max(16px,calc((100vw - 1240px)/2));bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:600;color:#fff;background:#0b3c45d9;padding:6px 12px;border-radius:6px;pointer-events:none}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+#stage,.pin{touch-action:none}.pin{position:absolute;left:0;top:0;border:0;background:var(--deep);color:var(--ink);font:600 14px/1 Barlow,sans-serif;padding:0 12px;min-height:36px;border-radius:18px;cursor:pointer;white-space:nowrap}
+.lab{min-height:26px;padding:6px 10px;border-radius:5px;pointer-events:none;cursor:default}
+.wait{position:absolute;right:16px;top:16px;color:var(--ink);font-weight:600;font-size:15px;background:var(--deep);padding:7px 13px;border-radius:6px;pointer-events:none}
+.wait[hidden]{display:none}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.ctl{background:var(--mid);padding-block:14px 20px;display:grid;gap:14px}
+.row{display:flex;gap:8px;align-items:center}
+.scroll{overflow-x:auto;scrollbar-width:thin}.scroll>*{flex:none}
+.chip{min-height:44px;padding:0 15px;border:1px solid var(--line);background:none;border-radius:22px;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink);font-weight:600}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--sand);color:var(--deep);cursor:pointer;display:grid;place-content:center}
+.time{align-items:center!important}
+.sl{position:relative;height:84px;margin:0 22px 0 14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:6px;border-radius:6px}
+.sl.on{cursor:grabbing}.track{position:absolute;inset:39px 0 auto;height:8px}
+.seg{position:absolute;top:0;height:8px;background:var(--lost)}.seg.m{border-radius:4px 0 0 4px}.seg.u{background:var(--next)}.seg.o{border-radius:0 4px 4px 0;background:repeating-linear-gradient(115deg,var(--own) 0 7px,#7d4fae 7px 11px)}
+.seg em{position:absolute;bottom:20px;left:0;right:0;text-align:center;font:600 14px/1 Barlow,sans-serif;white-space:nowrap;color:var(--lost)}.seg.u em{color:var(--next)}.seg.o em{color:var(--own)}
+.track i{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--mid)}.track i.end{top:-29px;height:43px;width:3px;margin-left:-1.5px;background:var(--ink)}.track i.end b{top:51px}.track b{position:absolute;top:22px;left:50%;transform:translateX(-50%);font:600 15px/1 Barlow,sans-serif;color:var(--soft)}
+.track .k b{color:var(--ink)}@media(max-width:820px){.track i:not(.k) b{display:none}}
+.knob{position:absolute;top:43px;left:calc(var(--t,.2941)*100%);width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--ink);border:5px solid var(--deep);box-shadow:0 0 0 2px var(--ink);will-change:left}
+.sl:focus-visible{outline:3px solid var(--sand)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 28px}
+.opts h3{font:600 15px/1.3 Barlow,sans-serif;margin-bottom:7px}.opts .row{flex-wrap:wrap}
+.off>:not(:last-child){opacity:.6}[hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px 32px}
+.big{font-size:clamp(38px,5vw,54px);color:var(--lost)}.big.n{color:var(--next)}.big.p{color:var(--own);font-size:clamp(30px,4vw,42px)}.big.o{color:#8fd0d0}.stats p{line-height:1.35}
+.note{color:var(--soft);font-size:15px}
+.cmp .bar{grid-template-columns:minmax(0,150px) minmax(0,1fr);font-weight:500;line-height:1.25}.cmp .bar>span{padding:0;font-size:15px;white-space:normal;line-height:1.25}
+svg{display:block;width:100%;height:300px;margin-top:16px}svg text{font:500 14px Barlow,sans-serif;fill:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px 56px}
+.bars{display:grid;gap:9px;margin-top:18px}.bar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;font-weight:600}
+.bar div div{height:15px;min-width:2px;display:flex;align-items:center}.bar span{padding-left:7px;font-size:14px;line-height:15px;white-space:nowrap}
+ol{list-style:none;margin:18px 0 0;padding:0}li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}li b{font:700 21px/1.15 "Barlow Condensed",sans-serif;color:var(--sand)}
+.m h3{font-size:23px;margin-bottom:6px;color:var(--sand)}.m p+p{margin-top:9px}
+.split{margin-top:6px!important;color:var(--own)!important;font-weight:600}
+@media(max-width:600px){.stage{height:clamp(320px,50svh,560px)}}
+@media(max-width:420px){.seg em{font-size:13px}}
+</style></head><body>
+<header class="band head"><h1>Fort Funston’s north bluffs are retreating even faster than Pacifica’s</h1>
+<p>They lost 72 feet on average from 1997 to 2023. Pacifica’s northern bluffs lost 59, part of about 230 feet since 1929. Pinch or scroll to zoom in anywhere, drag to turn, and slide through the years. USGS projects to 2100, and later years are our own.</p></header>
+<div class="stage" id="stage"><canvas id="cv" tabindex="0" aria-label="3D model of the coast from Fort Funston to Pacifica"></canvas>
+<div class="tag"><div class="yr" id="yr">2023</div><div class="src" id="src"></div></div>
+<div class="key" id="key"></div><div id="pins"></div><div id="labs"></div><div class="wait" id="wait" role="status">Loading the terrain</div></div>
+<section class="band ctl" aria-label="Model controls">
+<div class="time"><button class="play" id="play" aria-label="Play through the years"><svg style="width:20px;height:20px;margin:0" viewBox="0 0 20 20"><path id="pi" fill="currentColor" d="M5 2l13 8-13 8z"/></svg></button><div class="sl" id="sl" role="slider" tabindex="0" aria-label="Year" aria-valuemin="0" aria-valuemax="17" aria-valuenow="5" aria-valuetext="2023"><div class="track" id="track"></div><div class="knob"></div></div></div>
+<div class="row scroll" id="places"></div>
+<div class="stats" id="stats"></div>
+<div class="opts" id="opts"><div><h3 id="slh">Sea level by 2100</h3><div class="row" id="scen"></div></div><div><h3>Seawalls and rock</h3><div class="row" id="mode"></div></div><div><h3>City drain map, 2015</h3><div class="row"><button class="chip" id="dr">Storm drains</button></div></div></div>
+</section>
+<section class="band"><h2>Two stretches of soft bluff are going fastest</h2>
+<p class="note" id="stripnote"></p><svg id="strip" role="img" aria-label="Cliff edge loss from north to south along the coast"></svg></section>
+<section class="band" style="background:#0e464f"><h2>One drain ravine is falling in, but ocean outfalls look different</h2>
+<div class="two" style="margin-top:18px"><div class="m"><h3>Around the 48-inch drain at Westline Drive</h3><p>The city’s map ends a 48-inch storm drain, fed partly by Daly City, at the head of a ravine near Palmetto Avenue. Between 2009 and 2023 the ravine lost about 7,900 cubic yards. Its collapsing rim now stands roughly 100 feet from Westline Drive.</p>
+<div class="bars cmp"><div class="note">Steep ground that dropped more than 3 feet, 2009 to 2023</div><div class="bar"><span>Within 200 ft of the drain</span><div><div><div style="width:80%;background:var(--lost)"></div><span>21%</span></div></div></div><div class="bar"><span>Other steep slopes nearby</span><div><div><div style="width:4%;background:#8fd0d0"></div><span>1%</span></div></div></div></div></div>
+<div class="m"><h3>Where drains reach the ocean bluffs</h3><p>Three mapped outfalls cross the soft bluffs between the north end of Esplanade and the mobile home parks. The bluff edge beside them retreated less than the edge between them. Rock placed around the pipes may explain it, but this page has not confirmed that.</p>
+<div class="bars cmp"><div class="note">Average bluff edge lost, 1997 to 2023</div><div class="bar"><span>Within 100 ft of an outfall</span><div><div><div style="width:52%;background:var(--lost)"></div><span>35 ft</span></div></div></div><div class="bar"><span>Rest of the same stretch</span><div><div><div style="width:80%;background:#8fd0d0"></div><span>54 ft</span></div></div></div></div></div></div>
+<p class="note" style="margin-top:20px">This shows where ground fell, not why. The ravine is older than the surveys, and groundwater, rain and weak soil also cut it. With one ravine and three outfalls, the comparison is a lead to check on site.</p></section>
+<section class="band" style="background:var(--mid)"><div class="two"><div><h2>Buildings in the path of the edge</h2><p class="note">Today’s building footprints that the projected cliff edge reaches, along the whole coast in the model. Nearly all of them are in Pacifica, because from Fort Funston to Mussel Rock only about 25 stand within 300 feet of the edge. Change the sea level setting above to compare.</p>
+<div class="bars" id="bars"></div><p class="note" style="margin-top:14px"><span style="color:var(--next)">■</span> Today’s protection holds &nbsp; <span style="color:var(--lost)">■</span> No protection</p></div>
+<div><h2>What has already happened</h2><ol id="ev"></ol></div></div></section>
+<section class="band m"><h2>How far to trust this</h2><div class="two">
+<div><h3>Measured, 1997 to 2023</h3><p>The terrain comes from aerial laser surveys by NASA, NOAA, USGS and the US Army Corps of Engineers. The cliff edge is tracked every 33 feet along the coast, at a fixed height three quarters of the way up the bluff. From Fort Funston to Mussel Rock the bluffs reach about 500 feet, so there the tracked height is capped at about 100 feet, where waves do their work. Heights in the 3D view are stretched 1.5 times.</p><p>The 1997 and 1998 surveys are coarser. They were shifted 5 feet to agree with headland rock that has not moved, so read any single spot as good to about 6 feet. The 1929 edge comes from a hand-drawn survey map. Its published coordinates sat about 300 feet off, and were corrected by lining up the 1998 edge in the same dataset. Buildings were filtered out of those two years, and the houses shown are today’s.</p><p>The 1997 flights covered only the lower part of the tallest Daly City cliffs, so loss near their tops is understated. The 1929 edge is available for Pacifica only. The last survey was in 2023. Losses from the storms of November 2026 are not in the model.</p></div>
+<div><h3>Projected to 2100, based on USGS</h3><p>The amount of retreat comes from the USGS cliff model for Central California (CoSMoS 3.1), read at the State’s three sea level scenarios. It has one point about every 650 feet along the shore, and this page fills in between them. Its starting edge matches the edge measured here to within about 30 feet on Pacifica’s northern bluffs. Farther north USGS follows an edge higher up the slope, so there this page applies the USGS distance to its own lower edge. Buildings there are counted from the USGS edge.</p><p>USGS ties each cliff position to an amount of sea level rise and not to every decade. This page sets the timing, using retreat laws fitted to those USGS results. In the lowest scenario the sea reaches USGS’s 1.6 foot case about 30 years later than USGS assumed, so this page adds the wear from those extra years. USGS’s uncertainty band at Pacifica’s northern bluffs is roughly 40 feet either way.</p><p>“Protection holds” is the USGS case where existing seawalls and rock work perfectly. Much of Pacifica’s northern bluff counts as protected in that case, yet it still lost ground between 1997 and 2023, so “No protection” is the safer reading there. Past 2100 it would mean rebuilding those walls for another century.</p><p>Between two surveys, or between two projected years, the slider blends one shape into the next. Those in-between views are for smooth viewing.</p></div>
+<div><h3>After 2100, our own projection</h3><p>USGS has no cliff projection past 2100. Five simple retreat laws were each fitted to the USGS results at 12 sea levels, which they match to within 2 to 7 percent on average. They were then run on to 2200, and the page shows the middle one. The range also counts the chance that the cliffs just keep their long-term pace, with no speed-up at all.</p><p>Sea level follows the State’s San Francisco figures to 2150, the last year they cover. After that it follows the shape of NOAA’s 2017 national scenarios, which are median values and run to 2200. The range shown covers the cliff models only. Compare the three sea levels to see how much the ocean itself matters.</p><p>As a check, Pacifica’s 1929 to 1997 pace was used to predict 1997 to 2023. It gave 65 feet on average and 59 feet happened. Single spots were often far off, so trust the average for a stretch and not one address.</p><p>By 2200 the edge would cut into higher and probably harder ground than today’s bluffs, which could slow it. A study of two English rock coasts found cliffs may respond more strongly to a faster rising sea than models like these, which could speed it up.</p></div>
+<div><h3>Not covered</h3><p>Wave flooding, beach loss and landslides are not projected. Deep landslides matter most between Thornton Beach and Mussel Rock, where a slide can move far more ground in a day than these averages suggest. At Linda Mar and much of Rockaway the shore is low sand, so future years show only a higher sea. That is a flat average sea level laid over today’s ground, with no tides, waves, levees or beach change. It also covers low spots the ocean may never reach, such as Lake Merced. The USGS model also has no cliff points south of about Carmel Avenue on Beach Boulevard, so no loss is drawn from there to Mori Point. This is a screening picture and not a geotechnical or property assessment.</p></div>
+<div><h3>Storm drains</h3><p>The drain lines are the City of Pacifica’s own map as of October 2015, so later repairs are missing. It covers storm water only. No public map of sewer pipes was found, so a sewer pipe at any spot cannot be ruled out. Lines are drawn on the surface, wider than life, though the pipes run underground. The 48-inch drain’s mapped end is about 160 feet from the flagged spot, and its listed depth suggests it comes out lower on the ravine wall.</p></div>
+<div><h3>Sources</h3><p>Storm drains: <a href="https://purl.stanford.edu/td495tw7654">City of Pacifica pipelines, 2015</a>, via Stanford. Terrain: <a href="https://coast.noaa.gov/digitalcoast/data/coastallidar.html">NOAA Digital Coast</a> (1997, 1998, 2009, 2014, 2016) and <a href="https://www.usgs.gov/3d-elevation-program">USGS 3D Elevation Program</a> (2023). Sea level: <a href="https://documents.coastal.ca.gov/assets/slr/guidance/2024/AppF_2024AdoptedSLRPolicyGuidanceUpdate.pdf">State of California 2024 guidance</a>, San Francisco gauge, and <a href="https://repository.library.noaa.gov/view/noaa/18399/noaa_18399_DS1.pdf">NOAA’s 2017 scenarios</a> for 2150 to 2200. Cliff response: <a href="https://www.nature.com/articles/s41467-022-34386-3">Shadrick and others, 2022</a>. Buildings and roads: <a href="https://overturemaps.org">Overture Maps Foundation</a>, © OpenStreetMap contributors. 1929 bluff edge: <a href="https://pubs.usgs.gov/of/2007/1112/">USGS Open-File Report 2007-1112</a>. Projection: <a href="https://doi.org/10.5066/P9NUO62B">USGS CoSMoS 3.1</a>.</p></div></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script></body></html>
